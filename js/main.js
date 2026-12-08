@@ -1,4 +1,19 @@
 (function () {
+    function isValidLink(link) {
+        return /^https?:\/\/[^\s\/$.?#][^\s]*$/i.test(link);
+    }
+
+    function promptLink() {
+        var link = null;
+        while (true) {
+            link = prompt("Link (e.g. https://example.com)");
+            if (!link) { return "#"; }
+            link = link.trim();
+            if (isValidLink(link)) { return link; }
+            alert("Please enter a valid link starting with http:// or https://");
+        }
+    }
+
     function loadText() {
         var urlForDummies = document.querySelector("#url-for-dummies")
           , titleConf = document.querySelector("#title-conf")
@@ -6,7 +21,8 @@
           , src = Url.queryString("link") || "#"
           ;
         document.title = (titleConf.textContent = decodeURIComponent(title)) + " for Dummies"
-        urlForDummies.href = decodeURIComponent(src);
+        src = decodeURIComponent(src);
+        urlForDummies.href = isValidLink(src) ? src : "#";
     }
 
     function updateShareLinks() {
@@ -24,7 +40,7 @@
 
         if (hash === "create") {
             Url.updateSearchParam("title", prompt("Title") || "Anything");
-            Url.updateSearchParam("link", prompt("link") || "#");
+            Url.updateSearchParam("link", promptLink());
         }
 
         location.hash = "";
